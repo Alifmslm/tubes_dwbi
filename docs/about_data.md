@@ -129,19 +129,128 @@ Hubungan di bawah ini bersifat deskriptif. Data belum cukup untuk simpulan sebab
 - Siswa tanpa percobaan sebelumnya punya proporsi Distinction tertinggi (10,05%).
 - Siswa dengan 1-2 percobaan sebelumnya punya proporsi Fail di atas 30%.
 
-## 12. Batasan peran Analis Data
+## 12. Risiko kebocoran data pada studentRegistration
 
-- Notebook EDA hanya melakukan EDA. Tidak ada fakta, dimensi, atau DDL yang dibuat.
-- Penggantian nama kolom dan nama tabel final ditentukan pada tahap ETL oleh Arsitek DW.
+- 99,08% siswa Withdrawn punya `date_unregistration` terisi.
+- 99,91% baris dengan `date_unregistration` terisi berakhir Withdrawn.
+- Pengecualian hanya 9 baris Fail terisi dan 93 baris Withdrawn kosong.
+- Kolom `date_unregistration` hampir sama dengan label Withdrawn. Jangan pakai kolom ini sebagai fitur.
 
-## 13. Keputusan yang perlu dibahas dengan tim
+| Ukuran | Hari |
+|---|---|
+| Minimum | -365 |
+| p25 | -2 |
+| Median | 27 |
+| p75 | 109 |
+| p95 | 202 |
+| Maksimum | 444 |
 
-1. Cara menangani siswa yang atribut demografinya berbeda antar baris.
-2. Nilai pengganti untuk kolom kategori yang kosong.
-3. Perlakuan baris studentAssessment tanpa nilai score.
-4. Batas wajar untuk outlier score, studied_credits, dan sum_click.
-5. Penyeragaman format imd_band dan kolom kategori lain.
-6. Penerimaan pembagian data utama dan data pendukung.
-7. Batas minggu untuk fitur prediksi.
-8. Keputusan fakta mingguan setelah EDA selesai.
-9. Nama tabel final. Ini wewenang Arsitek DW.
+- Nilai negatif berarti pembatalan terjadi sebelum kuliah mulai.
+
+| Akhir minggu | Cutoff hari | Sudah batal | Persen |
+|---|---|---|---|
+| 0 | 6 | 3.397 | 10,42% |
+| 1 | 13 | 4.465 | 13,70% |
+| 2 | 20 | 4.680 | 14,36% |
+| 3 | 27 | 5.040 | 15,46% |
+| 4 | 34 | 5.343 | 16,39% |
+| 8 | 62 | 6.291 | 19,30% |
+
+- Batas minggu 4 harus mengeluarkan 5.343 siswa dari data prediksi. Batas minggu 8 mengeluarkan 6.291 siswa.
+- Mendaftar setelah cutoff hampir tidak terjadi: 15 siswa pada minggu 4, 8 siswa pada minggu 8.
+- 234 siswa mendaftar setelah hari ke-0. 45 baris `date_registration` kosong.
+
+## 13. Fitur dari studentAssessment
+
+- Gabung studentAssessment dengan assessments lewat `id_assessment`. Agregasi ke grain memakai info mata kuliah dari assessments.
+- Terlambat = `date_submitted` > `date`. Assessment tanpa `date` (jenis Exam) diabaikan.
+- 49.318 dari 173.912 pengumpulan (28,36%) terlambat. 1.909 pengumpulan memakai nilai bawaan (`is_banked` = 1).
+
+| Fitur | Rata-rata | Median | Maksimum | NULL |
+|---|---|---|---|---|
+| rata_score | 72,77 | 76,00 | 100,0 | 23 |
+| n_kumpul | 6,73 | 7,00 | 14,0 | 0 |
+| n_score_null | 0,01 | 0,00 | 3,0 | 0 |
+| n_terlambat | 1,91 | 1,00 | 12,0 | 0 |
+| n_banked | 0,07 | 0,00 | 12,0 | 0 |
+| rata_berbobot | 69,70 | 72,03 | 100,0 | 2.359 |
+
+- 25.843 pendaftaran punya pengumpulan. 6.750 pendaftaran (20,71%) tidak punya pengumpulan. Fitur mereka NULL, bukan 0.
+- Rata-rata berbobot NULL pada 2.359 pendaftaran. Rinciannya: 23 pendaftaran karena semua score NULL, dan 2.336 pendaftaran karena semua score yang ada berasal dari asesmen berbobot nol.
+- 56 asesmen berbobot nol. Sebaran: FFF 28 asesmen, GGG 27 asesmen, BBB 1 asesmen.
+- Bobot tidak pernah kosong. Rata-rata berbobot bisa dihitung jika penyebut tidak nol.
+
+| final_result | n | rata_score | rata_kumpul | rata_terlambat | tanpa_fitur |
+|---|---|---|---|---|---|
+| Distinction | 3.024 | 88,49 | 8,71 | 1,97 | 0 |
+| Fail | 7.052 | 64,23 | 4,94 | 1,84 | 1.284 |
+| Pass | 12.361 | 76,18 | 8,58 | 2,22 | 3 |
+| Withdrawn | 10.156 | 64,11 | 2,79 | 1,15 | 5.463 |
+
+| Cakupan | Pendaftaran | Persen |
+|---|---|---|
+| Penuh | 25.843 | 79,29% |
+| Minggu 4 (hari 0-34) | 23.152 | 71,03% |
+| Minggu 8 (hari 0-62) | 25.490 | 78,21% |
+
+- Batas minggu 8 hampir menyamai cakupan penuh. Batas minggu 4 kehilangan sekitar 8% pendaftaran.
+
+## 14. Profil klik per minggu
+
+- Minggu = floor(`date` / 7). `date` negatif = sebelum kuliah.
+- Siswa aktif = kombinasi grain yang punya klik pada minggu itu.
+
+| Minggu | Pendaftar aktif | Total klik | Rata-rata per aktif |
+|---|---|---|---|
+| Sebelum kuliah | 23.809 | 2.147.947 | 90,22 |
+| 0 | 23.658 | 2.013.077 | 85,09 |
+| 1 | 23.168 | 1.797.648 | 77,59 |
+| 2 | 23.822 | 2.307.080 | 96,85 |
+| 3 | 22.135 | 1.663.598 | 75,16 |
+| 4 | 21.661 | 1.505.334 | 69,50 |
+| 5 | 20.361 | 1.228.901 | 60,36 |
+| 6 | 20.237 | 1.350.506 | 66,73 |
+| 7 | 19.888 | 1.287.543 | 64,74 |
+| 8 | 18.390 | 930.074 | 50,57 |
+
+- Aktivitas tertinggi pada minggu 2. Aktivitas menurun pada minggu-minggu berikutnya.
+- 23.809 pendaftaran sudah aktif sebelum kuliah mulai.
+
+| Akhir minggu | Cutoff hari | Punya klik | Persen |
+|---|---|---|---|
+| 1 | 13 | 28.015 | 85,95% |
+| 2 | 20 | 28.567 | 87,65% |
+| 3 | 27 | 28.774 | 88,28% |
+| 4 | 34 | 28.900 | 88,67% |
+| 8 | 62 | 29.119 | 89,34% |
+
+- Klik sebelum kuliah ikut terhitung pada angka kumulatif.
+
+| final_result | n | Rata klik s.d. minggu 4 | Tanpa klik | Rata klik s.d. minggu 8 | Tanpa klik |
+|---|---|---|---|---|---|
+| Distinction | 3.024 | 649,71 | 17 | 946,42 | 7 |
+| Fail | 7.052 | 272,35 | 506 | 369,42 | 420 |
+| Pass | 12.361 | 471,82 | 113 | 687,20 | 39 |
+| Withdrawn | 10.156 | 270,37 | 3.057 | 343,97 | 3.008 |
+
+- Rata-rata dihitung dari pendaftaran yang punya klik. Kolom tanpa klik menunjukkan jumlah yang dikecualikan dari rata-rata.
+- Perkiraan baris tabel fakta mingguan: 603.247. Nilai ini 18,5 kali tabel grain (32.593).
+- Tiap kueri agregasi mingguan berjalan di bawah 7 detik.
+
+## 15. Ketentuan penanganan data
+
+1. Demografi berbeda antar baris. Atribut demografi disimpan di dimensi profil siswa.
+   Tiap baris fakta menunjuk profil pada periodenya. Terdampak: 72 siswa.
+2. Kategori kosong. Diisi `Tidak Diketahui`. Kolom numerik tetap NULL.
+3. score kosong. Tetap NULL, tidak diisi 0. Baris tetap disimpan.
+   Fitur tanpa pengumpulan juga NULL. Penanda "tidak ada pengumpulan" ditambah di tahap mining.
+4. Outlier. Tidak dibuang dari warehouse. `num_of_prev_attempts` berisi nilai sah.
+   Penanganan `sum_click` dilakukan di tahap mining.
+5. Format. `imd_band` memakai tanda `%`. Spasi dan huruf besar-kecil kategori dirapikan.
+   Terjemahan label bersifat opsional, untuk dashboard.
+6. Data utama: studentInfo, studentRegistration, studentAssessment, studentVle.
+   Data pendukung: courses, assessments, vle.
+7. Batas minggu fitur prediksi. Model utama: akhir minggu 4 (hari 34). Pembanding: minggu 8.
+   Siswa yang batal sebelum batas dikeluarkan. `date_unregistration` bukan fitur.
+   Target prediksi diusulkan biner: berisiko (Fail + Withdrawn) atau tidak.
+8. Fakta mingguan tidak dibuat. Klik sampai minggu 4 dan minggu 8 disimpan sebagai kolom di fakta utama.
