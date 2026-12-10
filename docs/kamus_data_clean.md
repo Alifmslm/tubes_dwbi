@@ -3,13 +3,6 @@
 Dokumen ini mencatat definisi file `clean_*` hasil ETL T1–T5.
 Dokumen ini memakai kalimat pendek. Satu kalimat memuat satu informasi.
 
-Keterangan status:
-- **Terverifikasi**: cocok dengan file bersih. Dicek lewat validasi pada 10 Des 2026.
-- Hasil validasi: 42 pengecekan, 0 SALAH.
-
-Lokasi file: `data_raw/data_clean/`.
-Catatan nama: file hasil akhir bernama `clean_hasil.csv`. Dokumen rencana menulis `clean_hasil_akhir.csv`.
-
 ## 1. Daftar file
 
 | File | Sumber | Baris | Kolom | Peran di DW |
