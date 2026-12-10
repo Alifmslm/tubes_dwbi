@@ -1,8 +1,5 @@
 # Kamus Data Bersih - OULAD
 
-Dokumen ini mencatat definisi file `clean_*` hasil ETL T1–T5.
-Dokumen ini memakai kalimat pendek. Satu kalimat memuat satu informasi.
-
 ## 1. Daftar file
 
 | File | Sumber | Baris | Kolom | Peran di DW |
