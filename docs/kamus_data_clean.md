@@ -1,10 +1,21 @@
 # Kamus Data Bersih - OULAD
 
+Dokumen ini mencatat definisi file `clean_*` hasil ETL T1–T5.
+Dokumen ini memakai kalimat pendek. Satu kalimat memuat satu informasi.
+
+Keterangan status:
+- **Terverifikasi**: cocok dengan file bersih. Dicek lewat validasi pada 10 Des 2026.
+- **Terverifikasi 11 Des 2026**: skema `clean_siswa_periode` dicek ulang. Sekarang 36 kolom (campuran nama asli + Indonesia) + 8 kolom window baru. Angka window: cek query window 11 Des 2026.
+- Hasil validasi: 42 pengecekan, 0 SALAH (skema lama 28 kolom). Validasi window baru: 0 inkonsisten, 0 urutan salah.
+
+Lokasi file: `data_raw/data_clean/`.
+Catatan nama: file hasil akhir bernama `clean_hasil.csv`. Dokumen rencana menulis `clean_hasil_akhir.csv`.
+
 ## 1. Daftar file
 
 | File | Sumber | Baris | Kolom | Peran di DW |
 |---|---|---|---|---|
-| `clean_siswa_periode.csv` | studentInfo + studentRegistration + studentVle + studentAssessment | 32.593 | 28 | Sumber tabel fakta dan `dim_profil_siswa` |
+| `clean_siswa_periode.csv` | studentInfo + studentRegistration + studentVle + studentAssessment | 32.593 | 36 | Sumber tabel fakta dan `dim_profil_siswa` |
 | `clean_mata_kuliah.csv` | courses | 22 | 3 | Sumber `dim_mata_kuliah_periode` |
 | `clean_asesmen.csv` | assessments | 206 | 6 | Sumber `dim_asesmen` |
 | `clean_situs_vle.csv` | vle | 6.364 | 6 | Sumber `dim_situs_vle` |
@@ -12,44 +23,52 @@
 | `clean_hasil.csv` | final_result | 4 | 3 | Sumber `dim_hasil_akhir` |
 
 Grain `clean_siswa_periode`: satu baris = satu siswa × satu mata kuliah × satu periode.
-Kunci grain (`id_siswa` + `kode_mata_kuliah` + `kode_periode`) unik 32.593 dari 32.593.
+Kunci grain (`id_student` + `code_module` + `code_presentation`) unik 32.593 dari 32.593.
 
 ## 2. Definisi kolom
 
 ### clean_siswa_periode
 
-Status: terverifikasi. Kolom `imd_band` sudah diganti `kelompok_imd`. Tidak ada nilai `?`.
+Status: terverifikasi 11 Des 2026. 36 kolom. Nama campuran dipertahankan. Tidak ada nilai `?`.
 
 | Kolom | Tipe | Arti | Aturan kosong |
 |---|---|---|---|
-| `id_siswa` | BIGINT | ID siswa | Tidak ada yang kosong |
-| `kode_mata_kuliah` | VARCHAR | Kode mata kuliah (AAA–GGG) | Tidak ada yang kosong |
-| `kode_periode` | VARCHAR | Kode periode (2013B, 2013J, 2014B, 2014J) | Tidak ada yang kosong |
-| `jenis_kelamin` | VARCHAR | `M` = laki-laki, `F` = perempuan | Tidak ada yang kosong |
-| `wilayah` | VARCHAR | Wilayah domisili, nama asli Inggris | Tidak ada yang kosong |
-| `pendidikan_tertinggi` | VARCHAR | Pendidikan terakhir, nama asli Inggris | Tidak ada yang kosong |
+| `id_student` | BIGINT | ID siswa | Tidak ada yang kosong |
+| `code_module` | VARCHAR | Kode mata kuliah (AAA–GGG) | Tidak ada yang kosong |
+| `code_presentation` | VARCHAR | Kode periode (2013B, 2013J, 2014B, 2014J) | Tidak ada yang kosong |
+| `gender` | VARCHAR | `M` = laki-laki, `F` = perempuan | Tidak ada yang kosong |
+| `region` | VARCHAR | Wilayah domisili, nama asli Inggris | Tidak ada yang kosong |
+| `highest_education` | VARCHAR | Pendidikan terakhir, nama asli Inggris | Tidak ada yang kosong |
 | `kelompok_imd` | VARCHAR | Rentang IMD + `Tidak Diketahui` | `Tidak Diketahui` = 1.111 baris |
-| `kelompok_usia` | VARCHAR | `0-35`, `35-55`, `55<=` | Tidak ada yang kosong |
-| `jumlah_percobaan_sebelumnya` | BIGINT | Jumlah percobaan sebelumnya | Tidak ada yang kosong |
-| `sks_diambil` | BIGINT | SKS yang diambil | Tidak ada yang kosong |
-| `disabilitas` | VARCHAR | `Y` = ya, `N` = tidak | Tidak ada yang kosong |
-| `hasil_akhir` | VARCHAR | `Pass`, `Fail`, `Withdrawn`, `Distinction` | Tidak ada yang kosong |
-| `hari_registrasi` | BIGINT | Hari pendaftaran relatif ke mulai kuliah | Kosong = 45 baris, data tidak tersedia |
-| `hari_batal` | BIGINT | Hari pembatalan relatif ke mulai kuliah | Kosong = tidak membatalkan (22.521 baris) |
-| `batal_sebelum_minggu4` | BIGINT | 1 = batal sebelum hari ke-34 | Tidak ada yang kosong. Total = 5.343 |
-| `batal_sebelum_minggu8` | BIGINT | 1 = batal sebelum hari ke-62 | Tidak ada yang kosong. Total = 6.291 |
+| `age_band` | VARCHAR | `0-35`, `35-55`, `55<=` | Tidak ada yang kosong |
+| `num_of_prev_attempts` | BIGINT | Jumlah percobaan sebelumnya | Tidak ada yang kosong |
+| `studied_credits` | BIGINT | SKS yang diambil | Tidak ada yang kosong |
+| `disability` | VARCHAR | `Y` = ya, `N` = tidak | Tidak ada yang kosong |
+| `final_result` | VARCHAR | `Pass`, `Fail`, `Withdrawn`, `Distinction` | Tidak ada yang kosong |
+| `date_registration` | BIGINT | Hari pendaftaran relatif ke mulai kuliah | Kosong = 45 baris |
+| `date_unregistration` | BIGINT | Hari pembatalan relatif ke mulai kuliah | Kosong = tidak membatalkan (22.521 baris) |
+| `batal_sebelum_minggu4` | BIGINT | 1 = batal sebelum hari ke-34 | Total = 5.343 |
+| `batal_sebelum_minggu8` | BIGINT | 1 = batal sebelum hari ke-62 | Total = 6.291 |
 | `total_klik` | BIGINT | Total klik di VLE | Kosong = tanpa klik (3.365 baris) |
 | `hari_aktif` | BIGINT | Jumlah hari aktif | Kosong mengikuti `total_klik` |
-| `hari_klik_pertama` | BIGINT | Hari klik pertama | Kosong mengikuti `total_klik` |
-| `hari_klik_terakhir` | BIGINT | Hari klik terakhir | Kosong mengikuti `total_klik` |
+| `hari_pertama` | BIGINT | Hari klik pertama | Kosong mengikuti `total_klik` |
+| `hari_terakhir` | BIGINT | Hari klik terakhir | Kosong mengikuti `total_klik` |
 | `klik_minggu4` | BIGINT | Klik kumulatif s.d. hari ke-34 | Terisi = 28.900 baris |
 | `klik_minggu8` | BIGINT | Klik kumulatif s.d. hari ke-62 | Terisi = 29.119 baris |
-| `n_kumpul` | BIGINT | Jumlah pengumpulan asesmen | Kosong = tanpa pengumpulan (6.750 baris) |
-| `rata_score` | DOUBLE | Rata-rata score 0–100 | Kosong bila tanpa pengumpulan. Kosong padahal ada kumpul = 23 baris |
+| `n_kumpul` | BIGINT | Jumlah pengumpulan asesmen penuh | Kosong = tanpa pengumpulan (6.750 baris) |
+| `rata_score` | BIGINT | Rata-rata score (belum desimal) | Kosong = 6.773 baris. Kosong padahal ada kumpul = 23 baris |
 | `n_score_null` | BIGINT | Jumlah score kosong | Total = 173 |
-| `n_terlambat` | BIGINT | Jumlah pengumpulan terlambat | Total = 49.318 |
+| `n_terlambat` | BIGINT | Jumlah pengumpulan terlambat penuh | Total = 49.318 |
 | `n_banked` | BIGINT | Jumlah nilai bawaan (`is_banked` = 1) | Total = 1.909 |
-| `rata_berbobot` | DOUBLE | Rata-rata score berbobot | Terisi = 23.484 baris. Kosong = tanpa pengumpulan atau semua bobot nol |
+| `rata_berbobot` | DOUBLE | Rata-rata score berbobot penuh | Terisi = 23.484 baris |
+| `n_kumpul_minggu4` | BIGINT | Jumlah kumpul s.d. hari ke-34 | Terisi = 23.152 baris |
+| `n_terlambat_minggu4` | BIGINT | Jumlah terlambat s.d. hari ke-34 | Total = 5.882. Kosong mengikuti `n_kumpul_minggu4` |
+| `rata_score_minggu4` | DOUBLE | Rata-rata score s.d. hari ke-34 | Terisi = 23.137 baris |
+| `rata_berbobot_minggu4` | DOUBLE | Rata-rata berbobot s.d. hari ke-34 | Terisi = 21.293 baris |
+| `n_kumpul_minggu8` | BIGINT | Jumlah kumpul s.d. hari ke-62 | Terisi = 25.490 baris |
+| `n_terlambat_minggu8` | BIGINT | Jumlah terlambat s.d. hari ke-62 | Total = 13.139. Kosong mengikuti `n_kumpul_minggu8` |
+| `rata_score_minggu8` | DOUBLE | Rata-rata score s.d. hari ke-62 | Terisi = 25.472 baris |
+| `rata_berbobot_minggu8` | DOUBLE | Rata-rata berbobot s.d. hari ke-62 | Terisi = 23.327 baris |
 
 ### clean_mata_kuliah
 

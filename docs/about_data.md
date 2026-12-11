@@ -1,6 +1,6 @@
 # Tentang Data - OULAD
 
-Dokumen ini merangkum hasil EDA. Kode lengkap ada di `notebooks/eda_tubes_dwbi.ipynb`.
+Dokumen ini merangkum hasil EDA raw dan data clean. Kode raw ada di `notebooks/eda_tubes_dwbi.ipynb`. Kode clean ada di `notebooks/eda_clean.ipynb`.
 Dokumen ini memakai kalimat pendek. Satu kalimat memuat satu informasi.
 
 ## 1. Sumber dataset
@@ -254,3 +254,64 @@ Hubungan di bawah ini bersifat deskriptif. Data belum cukup untuk simpulan sebab
    Siswa yang batal sebelum batas dikeluarkan. `date_unregistration` bukan fitur.
    Target prediksi diusulkan biner: berisiko (Fail + Withdrawn) atau tidak.
 8. Fakta mingguan tidak dibuat. Klik sampai minggu 4 dan minggu 8 disimpan sebagai kolom di fakta utama.
+
+---
+
+# Bagian B — Data Clean (kode: `notebooks/eda_clean.ipynb`)
+
+## 16. Sumber file clean
+
+- Folder: `data_raw/data_clean/`.
+- Hasil ETL T1–T5 dari OULAD raw tahun 2013-2014.
+- Satu baris `clean_siswa_periode` = satu siswa × satu mata kuliah × satu periode.
+- Kunci grain: `id_student` + `code_module` + `code_presentation`. Unik 32.593 dari 32.593.
+- Skema campuran: nama asli (`id_student`, `code_module`, `gender`, `final_result`) + Indonesia (`kelompok_imd`, `n_kumpul_*`, `rata_berbobot_*`).
+- Join fakta ke dimensi memakai pemetaan `code_module=kode_mata_kuliah`, `code_presentation=kode_periode`, `final_result=hasil_akhir`.
+
+| File | Baris | Kolom |
+|---|---|---|
+| clean_siswa_periode | 32.593 | 36 |
+| clean_mata_kuliah | 22 | 3 |
+| clean_asesmen | 206 | 6 |
+| clean_situs_vle | 6.364 | 6 |
+| clean_periode | 4 | 3 |
+| clean_hasil | 4 | 3 |
+
+- `rata_score` bertipe BIGINT. `rata_berbobot`, `rata_score_minggu*`, `rata_berbobot_minggu*` bertipe DOUBLE.
+
+## 17. Aturan baca dan nilai kosong clean
+
+- Sel kosong dibaca sebagai NULL. Baca dengan `read_csv` bawaan DuckDB tanpa `nullstr='?'`.
+- Tidak ada nilai `?` di kolom kategori. Kolom numerik kosong tetap NULL.
+- `total_klik` kosong = 3.365 baris. `n_kumpul` kosong = 6.750 baris.
+- `date_registration` kosong = 45 baris. `date_unregistration` kosong = 22.521 baris.
+- NULL tertinggi: `rata_berbobot_minggu4` 34,67%, `rata_score_minggu4` 29,01%.
+- 11 kolom 0 NULL. 10 cek logika = 0 pelanggaran.
+
+## 18. Kategori dan profil numerik clean
+
+- `final_result`: Pass (12.361), Withdrawn (10.156), Fail (7.052), Distinction (3.024). Sama dengan EDA raw.
+- Outlier dipertahankan: `total_klik` maks 24.139, p99 8.033, median 740. `num_of_prev_attempts` ≥4 hanya 56 baris.
+- Pola kosong: Withdrawn tanpa klik 29,42% dan tanpa kumpul 53,79%. Pass/Distinction ~0.
+- GGG `rata_berbobot` NULL semua. FFF klik tertinggi.
+
+## 19. Window minggu 4 dan 8
+
+- Minggu 4 = `date_submitted` ≤ 34. Minggu 8 = ≤ 62. Tanpa batas bawah.
+- Cakupan: penuh 25.843 (79,29%), minggu 8 = 25.490 (78,21%), minggu 4 = 23.152 (71,03%).
+- `rata_berbobot_minggu4` terisi 21.293. `rata_berbobot_minggu8` terisi 23.327.
+- `tot_terlambat`: penuh 49.318, minggu 4 = 5.882, minggu 8 = 13.139.
+
+## 20. Target dan fitur
+
+- Berisiko (Fail+Withdrawn) = 17.208 dari 32.593 (52,8%). Setelah saring batal: W4 43,54%, W8 41,51%.
+- Rata W4: klik Distinction 649,7 vs Withdrawn 270,4. `rata_berbobot_minggu4` Distinction 88,3 vs Withdrawn 66,2.
+- Korelasi kembar: `klik_minggu4–klik_minggu8` 0,97. `rata_score_minggu4–rata_berbobot_minggu4` 0,98. Pilih satu dari tiap pasangan.
+- Bocor: 10.063 dari 10.072 `date_unregistration` terisi adalah Withdrawn. Kolom penuh-periode + `date_unregistration` bukan fitur.
+
+## 21. Star schema dan KPI clean
+
+- Profil unik 28.857. Siswa >1 baris 3.538. Demografi berubah 72 siswa.
+- 22 kombinasi matkul-periode siap jadi `dim_mata_kuliah_periode`.
+- Contoh KPI: lulus tertinggi AAA 2013J 72,6%. Putus studi tertinggi CCC 2014B 46,4%.
+- Integritas 5 join = 0 pelanggaran.
