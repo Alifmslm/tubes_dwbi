@@ -51,6 +51,8 @@ footer{margin-top:20px;font-size:.8rem;color:#555;border-top:1px solid #ccc;padd
 <option value="2026-12-09">9 Des 2026</option>
 <option value="2026-12-10">10 Des 2026</option>
 <option value="2026-12-11">11 Des 2026</option>
+<option value="2026-12-12">12 Des 2026</option>
+<option value="2026-12-13">13 Des 2026</option>
 <option value="2026-12-14">14 Des 2026</option>
 </select>
 </label>
@@ -64,6 +66,7 @@ footer{margin-top:20px;font-size:.8rem;color:#555;border-top:1px solid #ccc;padd
 <option value="etl">ETL Pentaho</option>
 <option value="validasi">Validasi &amp; Job</option>
 <option value="laporan">Laporan Bab I</option>
+<option value="laporan-iic">Laporan Bab II.C</option>
 <option value="handover">Handover Tim</option>
 </select>
 </label>
@@ -171,6 +174,30 @@ footer{margin-top:20px;font-size:.8rem;color:#555;border-top:1px solid #ccc;padd
 <li>Serah terima ke Arsitek DW: staging bersih + aturan penanganan + daftar kolom agregasi + <code>ALTER TABLE</code> bila DDL sudah terlanjur dibuat.</li>
 <li>Mining &amp; dashboard boleh prototipe dari staging, final ganti source ke DW dengan nama kolom sama.</li>
 <li>KPI + definisi rata-rata nilai ditetapkan bersama agar fakta tidak diubah ulang.</li>
+</ul>
+</div>
+
+<div class="card" data-tanggal="2026-12-12" data-materi="laporan-iic">
+<h2>10. Narasi Bab II.C — Extract &amp; Transform (T1–T5)</h2>
+<div class="tags"><span class="tag">12 Des 2026</span><span class="tag">Laporan Bab II.C</span></div>
+<ul>
+<li>Pembuka: Pentaho 10.2, 5 transformasi berurutan, 6 file <code>clean_*</code>, file <code>.ktr</code> di Lampiran III. Gambar diagram alur disisipkan di awal.</li>
+<li>Transform 1: 6 jalur paralel (<code>in_* → nullif_* → conv_* → out_*</code>), <code>?</code> → NULL. <code>studentVle</code> tidak diproses di sini.</li>
+<li>T2: <code>in_studentvle → calc_klik_jendela → agg_klik → out_klik_agregat</code>. <code>klik_w4 = IF([date]&lt;=34)</code>, <code>klik_w8 = IF([date]&lt;=62)</code>. Output 29.228 baris.</li>
+<li>T3: <code>sort_sa/sort_as → join_asesmen</code> (inner join) <code>→ calc_asesmen → calc_jendela → agg_asesmen → calc_berbobot</code>. 10 kolom bantu <code>k/sc/tl/sb/bv *_w4/*_w8</code>. Output 25.843 baris. <code>rata_score</code> tetap BIGINT.</li>
+<li>T4: <code>in_info/in_registrasi</code> dari Transform 1, <code>in_klik</code> dari T2, <code>in_asesmen</code> dari T3. <code>lookup_registrasi/klik/asesmen</code> kunci 3 kolom, Default kosong → NULL. <code>isi_tidak_diketahui → calc_kategori → rename_field → out_siswa_periode</code> 32.593 × 36.</li>
+<li>T5: 5 jalur dari keluaran Transform 1. <code>rename_*</code> ke bahasa Indonesia, <code>uniq_periode → calc_periode</code> (tahun, bulan_mulai B=Februari/J=Oktober terverifikasi), <code>uniq_hasil → calc_hasil</code> (kategori, berisiko).</li>
+</ul>
+</div>
+
+<div class="card" data-tanggal="2026-12-13" data-materi="laporan-iic">
+<h2>11. Perbandingan sebelum–sesudah transform</h2>
+<div class="tags"><span class="tag">13 Des 2026</span><span class="tag">Laporan Bab II.C</span></div>
+<ul>
+<li>Satu Tabel 2.X: baris awal → baris akhir per transformasi + kolom perubahan.</li>
+<li>Transform 1: baris tetap (<code>?</code> → NULL, konversi tipe). T2: 10.655.280 → 29.228 (agregasi). T3: 173.912 → 25.843. T4: 32.593 → 32.593 (36 kolom).</li>
+<li>T5: penamaan Indonesia + mapping periode dan hasil akhir.</li>
+<li>Sumber angka: Step Metrics Pentaho (Read/Written/Errors per <code>out_*</code>) untuk jumlah baris, notebook validasi untuk kunci unik dan relasi.</li>
 </ul>
 </div>
 
