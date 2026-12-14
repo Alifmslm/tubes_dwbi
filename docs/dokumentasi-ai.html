@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dokumentasi Penggunaan AI — Tugas Besar DWBI (OULAD)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f6f7f9;color:#1a1a1a;line-height:1.5;max-width:960px;margin:0 auto;padding:24px 16px}
+header{border-bottom:2px solid #1a1a1a;padding-bottom:12px;margin-bottom:16px}
+h1{font-size:1.4rem}
+.meta{margin:12px 0;font-size:.9rem}
+.meta table{border-collapse:collapse;width:100%}
+.meta td{padding:4px 8px;border:1px solid #ccc;vertical-align:top}
+.meta td:first-child{width:180px;background:#eee;font-weight:600}
+.filters{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;padding:12px;background:#fff;border:1px solid #ddd;border-radius:8px}
+.filters label{font-size:.85rem;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.filters select{padding:6px 8px;font-size:.9rem;min-width:200px}
+#count{font-size:.85rem;margin:8px 0}
+.card{background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:1rem;margin-bottom:4px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tag{font-size:.75rem;background:#e8eef7;border:1px solid #bcd;padding:2px 8px;border-radius:20px}
+.card ul{margin:6px 0 6px 18px;font-size:.9rem}
+.card p{font-size:.9rem}
+.hidden{display:none}
+footer{margin-top:20px;font-size:.8rem;color:#555;border-top:1px solid #ccc;padding-top:8px}
+@media print{.filters{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Dokumentasi Penggunaan AI — Tugas Besar DWBI (OULAD)</h1>
+</header>
+
+<div class="meta">
+<table>
+<tr><td>Mata kuliah</td><td>BBK3BAB3 — Data Warehouse &amp; Business Intelligence</td></tr>
+<tr><td>Dataset</td><td>OULAD (Open University Learning Analytics Dataset), 7 tabel, 10.900.970 baris, 442,9 MB</td></tr>
+<tr><td>Peran pengguna</td><td>Analis Data — EDA, Extract &amp; Transform (Pentaho 10.2)</td></tr>
+<tr><td>Model AI</td><td>Claude Sonnet 5.5</td></tr>
+<tr><td>Rentang</td><td>9 Des 2026 – 14 Des 2026</td></tr>
+</table>
+</div>
+
+<div class="filters">
+<label>Tanggal
+<select id="fTanggal">
+<option value="all">Semua tanggal</option>
+<option value="2026-12-09">9 Des 2026</option>
+<option value="2026-12-10">10 Des 2026</option>
+<option value="2026-12-11">11 Des 2026</option>
+<option value="2026-12-14">14 Des 2026</option>
+</select>
+</label>
+<label>Materi
+<select id="fMateri">
+<option value="all">Semua materi</option>
+<option value="studi-kasus">Studi Kasus</option>
+<option value="setup">Setup &amp; Grain</option>
+<option value="eda">EDA</option>
+<option value="aturan">Aturan Penanganan Data</option>
+<option value="etl">ETL Pentaho</option>
+<option value="validasi">Validasi &amp; Job</option>
+<option value="laporan">Laporan Bab I</option>
+<option value="handover">Handover Tim</option>
+</select>
+</label>
+</div>
+<div id="count"></div>
+
+<main id="list">
+
+<div class="card" data-tanggal="2026-12-09" data-materi="studi-kasus">
+<h2>1. Pemilihan studi kasus</h2>
+<div class="tags"><span class="tag">9 Des 2026</span><span class="tag">Studi Kasus</span></div>
+<ul>
+<li>Meminta 3 opsi studi kasus domain pendidikan dengan dataset utama + pendukung.</li>
+<li>Output diminta format ASD-STE100 + link dataset untuk dicek.</li>
+<li>Hasil terpilih: OULAD. Dibuat PDF dark mode + tabel perbandingan.</li>
+<li>Pembagian 4 peran sesuai urutan pengerjaan. Peran 1 menjadi Analis Data.</li>
+</ul>
+</div>
+
+<div class="card" data-tanggal="2026-12-09" data-materi="setup">
+<h2>2. Setup VS Code &amp; grain</h2>
+<div class="tags"><span class="tag">9 Des 2026</span><span class="tag">Setup &amp; Grain</span></div>
+<ul>
+<li>Setup: Python 3.10+, venv, DuckDB, pandas, notebook <code>01_eda_oulad.ipynb</code>, struktur <code>data_raw / notebooks / sql / docs</code>.</li>
+<li>Grain disepakati: 1 baris = 1 siswa × 1 mata kuliah × 1 periode kuliah (<code>id_student + code_module + code_presentation</code>).</li>
+<li>Istilah: module → mata kuliah, presentation → periode kuliah, registration → pengambilan mata kuliah.</li>
+<li>File: <code>docs/data_analis.md</code>, <code>docs/kamus_data.md</code> (pemetaan nama + nilai, status Terverifikasi/Draf).</li>
+</ul>
+</div>
+
+<div class="card" data-tanggal="2026-12-10" data-materi="eda">
+<h2>3. EDA OULAD (data mentah)</h2>
+<div class="tags"><span class="tag">10 Des 2026</span><span class="tag">EDA</span></div>
+<ul>
+<li>Inventarisasi 7 CSV. <code>studentVle</code> 10.655.280 baris (97,7%). Nilai kosong dikodekan <code>?</code>.</li>
+<li>DuckDB untuk <code>studentVle</code>, tanpa <code>pd.read_csv</code> penuh.</li>
+<li>Cek: nilai kosong, duplikat, outlier (IQR), ID yatim, keunikan grain, demografi 72 siswa berbeda antar baris.</li>
+<li>Uji agregasi sampel CCC 2014J: 2.498 baris, 196 tanpa klik.</li>
+<li>Prompt EDA 8 tahap dibuat untuk eksekusi di notebook.</li>
+</ul>
+</div>
+
+<div class="card" data-tanggal="2026-12-10" data-materi="aturan">
+<h2>4. Aturan penanganan data &amp; anti-leakage</h2>
+<div class="tags"><span class="tag">10 Des 2026</span><span class="tag">Aturan Penanganan Data</span></div>
+<ul>
+<li><code>date_unregistration</code> hampir identik dengan Withdrawn → tidak dipakai sebagai fitur.</li>
+<li>Cutoff: minggu 4 = hari ≤ 34, minggu 8 = hari ≤ 62. Tanpa batas bawah.</li>
+<li>Kategori kosong → <code>Tidak Diketahui</code>. Numerik &amp; score kosong → NULL (bukan 0).</li>
+<li>Outlier disimpan di warehouse, penanganan di mining. <code>imd_band</code> diseragamkan ke format <code>%</code>.</li>
+<li>Keputusan: 1 tabel fakta. Klik &amp; asesmen minggu 4/8 jadi kolom. Target: berisiko = Fail + Withdrawn (17.208 / 52,8%).</li>
+</ul>
+</div>
+
+<div class="card" data-tanggal="2026-12-11" data-materi="etl">
+<h2>5. Desain ETL Pentaho (T1–T5)</h2>
+<div class="tags"><span class="tag">11 Des 2026</span><span class="tag">ETL Pentaho</span></div>
+<ul>
+<li>5 transformation + 1 job <code>job_etl_oulad</code> (step paralel dalam 1 transformation, urutan diatur job).</li>
+<li>T1: extract 7 CSV → staging, <code>?</code> → NULL (hanya field String).</li>
+<li>T2: agregasi klik (total, hari aktif, akses pertama/terakhir, klik ≤34 / ≤62).</li>
+<li>T3: agregasi asesmen (rata-rata, n_kumpul, terlambat, berbobot). Group by hanya 3 kunci grain.</li>
+<li>T4: gabung → <code>clean_siswa_periode</code> 32.593 baris, 36 kolom. T5: dimensi + fakta.</li>
+<li>Format: Integer <code>#</code>, Number <code>#.####</code>, Length String dikosongkan.</li>
+</ul>
+</div>
+
+<div class="card" data-tanggal="2026-12-11" data-materi="validasi">
+<h2>6. Validasi &amp; job</h2>
+<div class="tags"><span class="tag">11 Des 2026</span><span class="tag">Validasi &amp; Job</span></div>
+<ul>
+<li><code>validasi_clean_dataset.md</code>: 42 pengecekan DuckDB (jumlah baris, NULL, join, outlier).</li>
+<li>Perbaikan: padding spasi karena Length terisi, daftar Fields usang → Get Fields ulang.</li>
+<li>Job berantai: Start → T1 → T2 → T3 → T4 → T5 → Success. Gagal berhenti.</li>
+<li>Output CSV <code>clean_*.csv</code> sebagai serah terima sementara sebelum RDBMS online ada.</li>
+</ul>
+</div>
+
+<div class="card" data-tanggal="2026-12-11" data-materi="etl">
+<h2>7. Fitur asesmen minggu 4 / 8</h2>
+<div class="tags"><span class="tag">11 Des 2026</span><span class="tag">ETL Pentaho</span></div>
+<ul>
+<li>Menutup celah: tambah 8 kolom <code>n_kumpul_minggu4/8, rata_score_minggu4/8, n_terlambat_minggu4/8, rata_berbobot_minggu4/8</code>.</li>
+<li>Flag <code>k_w4/sc_w4/tl_w4/sb_w4/bv_w4</code> dan <code>*_w8</code>, Group by + Sum/Average.</li>
+<li><code>clean_siswa_periode</code> 28 → 36 kolom. Validasi: <code>n_kumpul_minggu4</code> non-null 23.152, minggu8 25.490.</li>
+<li><code>kamus_data_clean.md</code> diperbarui 11 Des 2026.</li>
+</ul>
+</div>
+
+<div class="card" data-tanggal="2026-12-14" data-materi="laporan">
+<h2>8. Laporan Bab I</h2>
+<div class="tags"><span class="tag">14 Des 2026</span><span class="tag">Laporan Bab I</span></div>
+<ul>
+<li>Bab I.A Latar Belakang, I.B Konteks Studi Kasus, I.E Analisis Sumber Data &amp; EDA.</li>
+<li>Aturan: sebutan kami / kelompok kami. Istilah asing miring. Paragraf mengalir, tanpa sub-sub-judul setelah a. Sumber Data.</li>
+<li>Sitasi tunggal: Kuzilek et al. (2017), DOI 10.1038/sdata.2017.171. Tanpa sitasi UCI 2015.</li>
+<li>Tabel 1.1 jadi narasi. Gambar 1.1 relasi dari makalah. Gambar 1.2–1.7 dari notebook (nilai kosong, outlier, distribusi hasil, klik mingguan, pembatalan kumulatif).</li>
+</ul>
+</div>
+
+<div class="card" data-tanggal="2026-12-14" data-materi="handover">
+<h2>9. Handover ke tim</h2>
+<div class="tags"><span class="tag">14 Des 2026</span><span class="tag">Handover Tim</span></div>
+<ul>
+<li>Serah terima ke Arsitek DW: staging bersih + aturan penanganan + daftar kolom agregasi + <code>ALTER TABLE</code> bila DDL sudah terlanjur dibuat.</li>
+<li>Mining &amp; dashboard boleh prototipe dari staging, final ganti source ke DW dengan nama kolom sama.</li>
+<li>KPI + definisi rata-rata nilai ditetapkan bersama agar fakta tidak diubah ulang.</li>
+</ul>
+</div>
+
+</main>
+
+<footer>
+Dokumen ini ringkasan penggunaan AI. Transkrip lengkap ada di ekspor/tautan chat asli. Bagian penilaian prompt tidak disertakan.
+</footer>
+
+<script>
+const fT=document.getElementById('fTanggal'), fM=document.getElementById('fMateri'), cnt=document.getElementById('count');
+function apply(){
+  const t=fT.value, m=fM.value; let n=0;
+  document.querySelectorAll('#list .card').forEach(c=>{
+    const okT=(t==='all'||c.dataset.tanggal===t), okM=(m==='all'||c.dataset.materi===m);
+    const show=okT&&okM; c.classList.toggle('hidden',!show); if(show)n++;
+  });
+  cnt.textContent=n+' kegiatan ditampilkan';
+}
+fT.addEventListener('change',apply); fM.addEventListener('change',apply); apply();
+</script>
+</body>
+</html>
